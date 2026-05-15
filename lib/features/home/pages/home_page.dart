@@ -1,13 +1,15 @@
 import 'dart:developer';
 
+import 'package:book_management_gas_app/controllers/book_controller.dart';
 import 'package:book_management_gas_app/core/themes/app_fonts.dart';
+import 'package:book_management_gas_app/di/application_module.dart';
 import 'package:book_management_gas_app/features/add_book/pages/add_book_screen.dart';
 import 'package:book_management_gas_app/features/book/pages/detail_book_page.dart';
 import 'package:book_management_gas_app/features/home/components/custom_card_book.dart';
 import 'package:book_management_gas_app/features/home/components/custom_filter_bottom_sheet.dart';
+import 'package:book_management_gas_app/services/repository/book_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -19,14 +21,13 @@ class HomePage extends StatelessWidget {
 }
 
 class _HomeContent extends StatelessWidget {
-  const _HomeContent();
-
+  final BookController controller = Get.put(BookController());
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.transparent,
+        backgroundColor: const Color.fromARGB(0, 73, 59, 59),
         surfaceTintColor: Colors.transparent,
         toolbarHeight: 120,
         title: Text(

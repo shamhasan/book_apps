@@ -161,7 +161,7 @@ class AddBookScreen extends StatelessWidget {
                   spacing: 8.0,
                   children: suggestedCategories.map((e) {
                     return ActionChip(
-                      label: Text(e + "   +"),
+                      label: Text("$e   +"),
                       onPressed: () {},
                       shape: StadiumBorder(),
                     );

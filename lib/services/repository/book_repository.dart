@@ -4,8 +4,7 @@ import 'package:dartz/dartz.dart';
 
 class BookRepository {
   final BookDatasource source;
-
-  BookRepository(this.source);
+  BookRepository({required this.source});
 
   Future<Either<String, List<BookItem>>> getAllBooks() async {
     return source.getAllBooks();
