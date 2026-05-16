@@ -19,7 +19,7 @@ abstract class ApiService {
         endpoint,
         queryParameters: queryParameter,
       );
-      return jsonDecode(response.data.toString());
+      return response.data;
     } on DioException catch (e) {
       throw Exception("Connection Failed! ${e.message}");
     } catch (ex) {

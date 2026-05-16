@@ -10,6 +10,14 @@ class BookRepository {
     return source.getAllBooks();
   }
 
+  Future<Either<String, List<String>>> getAllCategories() async {
+    return source.getAllCategories();
+  }
+
+  Future<Either<String, List<BookItem>>> searchBooks(String keyword)async{
+    return source.searchBooks(keyword);
+  }
+
   Future<Either<String, BookItem>> createBook(BookItem book) async {
     return source.createBook(book);
   }

@@ -1,11 +1,13 @@
 import 'dart:ui';
 
 import 'package:book_management_gas_app/core/themes/app_fonts.dart';
+import 'package:book_management_gas_app/model/book_item.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class DetailBookPage extends StatelessWidget {
-  const DetailBookPage({super.key});
+  final BookItem book;
+  const DetailBookPage({super.key, required this.book});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class DetailBookPage extends StatelessWidget {
               height: 370,
               width: double.infinity,
               color: Colors.grey,
-              child: Center(child: Text('Gambar Buku')),
+              child: Image.network(book.thumbnail),
             ),
             Column(
               children: [
@@ -52,7 +54,7 @@ class DetailBookPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Judul Buku',
+                            book.title,
                             style: AppFonts.headline.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
@@ -63,11 +65,11 @@ class DetailBookPage extends StatelessWidget {
                             children: [
                               CardDetailBook(
                                 title: "Tahun Terbit:",
-                                subtitle: "2023",
+                                subtitle: book.publishYear,
                               ),
                               CardDetailBook(
                                 title: "Halaman:",
-                                subtitle: "300",
+                                subtitle: book.pageCount,
                               ),
                               CardDetailBook(title: "Bahasa:", subtitle: "ID"),
                             ],
@@ -75,28 +77,21 @@ class DetailBookPage extends StatelessWidget {
                           SizedBox(height: 16),
                           Text('Kategori', style: AppFonts.bodyLarge),
                           SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: List.generate(5, (i) {
-                              return Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.grey[300]!),
-                                  color: Colors.grey[100],
-                                ),
-                                child: Text(
-                                  'Kategori $i',
-                                  style: AppFonts.primary.copyWith(
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              );
-                            }),
+
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.grey[300]!),
+                              color: Colors.grey[100],
+                            ),
+                            child: Text(
+                              book.category,
+                              style: AppFonts.primary.copyWith(fontSize: 12),
+                            ),
                           ),
                           SizedBox(height: 16),
                           Container(
@@ -153,7 +148,7 @@ class DetailBookPage extends StatelessWidget {
                                               ),
                                             ),
                                             child: Text(
-                                              'Tersedia',
+                                              book.status,
                                               style: AppFonts.bodyMedium
                                                   .copyWith(
                                                     fontWeight: FontWeight.bold,
@@ -245,9 +240,11 @@ class DetailBookPage extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  Expanded(child: SizedBox(),),
+                                  Expanded(child: SizedBox()),
                                   Radio(
-                                    fillColor: MaterialStateProperty.all(Colors.grey[400]),
+                                    fillColor: MaterialStateProperty.all(
+                                      Colors.grey[400],
+                                    ),
                                     value: 0,
                                     groupValue: 0,
                                     onChanged: (value) {},

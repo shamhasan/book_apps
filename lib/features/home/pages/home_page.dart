@@ -40,11 +40,14 @@ class _HomeContent extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
-                // Search and Filter Row
                 Row(
                   children: [
                     Flexible(
                       child: TextField(
+                        onSubmitted: (value) {
+                          controller.searchByKeywords(value);
+                          log(controller.globalResults.toJson());
+                        },
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: Colors.grey[200],
@@ -84,27 +87,33 @@ class _HomeContent extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 20),
-                // Status Filter Chips
-                Container(
-                  height: 30,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: 5,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Container(
-                          height: 30,
-                          width: 80,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors.grey,
+                Obx(
+                  () => Container(
+                    height: 30,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      shrinkWrap: true,
+                      itemCount: controller.categories.length,
+                      itemBuilder: (context, index) {
+                        final category = controller.categories[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Container(
+                            height: 30,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: Colors.grey,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8.0,
+                              ),
+                              child: Center(child: Text(category)),
+                            ),
                           ),
-                          child: Center(child: Text('Status $index')),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -113,27 +122,47 @@ class _HomeContent extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Flexible(
-          child: ListView.builder(
-            itemCount: 10,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child:
-                    // Card Book
-                    GestureDetector(
-                      onTap: (  ) {
-                        log("Card $index tapped");
-                        Get.to(DetailBookPage());
-                      },
-                      child: CustomCardBook(index: index + 1)),
-              );
-            },
+      body: Obx(() {
+        if (controller.isSearching.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (controller.books.isEmpty) {
+          return const Center(child: Text("Belum ada buku di perpustakaan"));
+        }
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            controller.onInit();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: ListView.builder(
+              itemCount: controller.books.length,
+              itemBuilder: (context, i) {
+                // PERBAIKAN 3: Ambil data buku spesifik dari controller
+                final book = controller.books[i];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: GestureDetector(
+                    onTap: () {
+                      log("Card $i tapped - Judul: ${book.title}");
+                      Get.to(() => DetailBookPage(book: book,));
+                    },
+                    child: CustomCardBook(
+                      imageUrl: book.thumbnail,
+                      title: book.title,
+                      author: book.author,
+                      category: book.category,
+                      status: book.status,
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      ),
+        );
+      }),
       floatingActionButtonLocation: CustomFABLocation(),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.greenAccent[400],

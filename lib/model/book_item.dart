@@ -1,61 +1,89 @@
+enum BookStatus { available, dipinjam, dibaca, wishlist, hilang, selesai }
+
 class BookItem {
-  final int id;
+  final int? id; // Dibuat nullable (int?) karena buku baru belum punya ID
   final String isbn;
   final String title;
   final String author;
-  final String publish_year;
-  final String page_count;
+  final String publishYear; // Ubah ke camelCase
+  final String pageCount; // Ubah ke camelCase
   final String thumbnail;
-  final String status;
+  final String status; // Tetap String, tapi nilainya diambil dari enum
   final String borrower;
-  final String borrowing_date;
+  final String borrowingDate;
   final String category;
 
   BookItem({
-    required this.id,
+    this.id, // Tidak perlu required
     required this.isbn,
     required this.title,
     required this.author,
-    required this.publish_year,
-    required this.page_count,
+    required this.publishYear,
+    required this.pageCount,
     required this.thumbnail,
     required this.status,
     required this.borrower,
-    required this.borrowing_date,
+    required this.borrowingDate,
     required this.category,
   });
 
   factory BookItem.fromJson(Map<String, dynamic> json) {
     return BookItem(
-      id: json['id'],
-      isbn: json['isbn'],
-      title: json['title'],
-      author: json['author'],
-      publish_year: json['publish_year'],
-      page_count: json['page_count'],
-      thumbnail: json['thumbnail'],
-      status: json['status'],
-      borrower: json['borrower'],
-      borrowing_date: json['borrowing_date'],
-      category: json['category'],
+      id: int.tryParse(json['id']?.toString() ?? ''), 
+      isbn: json['isbn']?.toString() ?? '',
+      title: json['judul']?.toString() ?? 'Tanpa Judul',
+      author: json['pengarang']?.toString() ?? 'Tidak Diketahui',
+      publishYear: json['tahun_terbit']?.toString() ?? '',
+      pageCount: json['jumlah_halaman']?.toString() ?? '0',
+      thumbnail: json['thumbnail']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'Belum Dibaca', 
+      borrower: json['peminjam']?.toString() ?? '',
+      borrowingDate: json['tgl_pinjam']?.toString() ?? '',
+      category: json['kategori']?.toString() ?? '',
+    );
+  }
+
+  factory BookItem.fromJsonGoogle(
+    Map<String, dynamic> volumeInfo,
+    String isbn,
+  ) {
+    return BookItem(
+      id: null, // Buku dari Google belum masuk ke database kita, jadi ID-nya null
+      isbn: isbn,
+      title: volumeInfo['title']?.toString() ?? 'Tanpa Judul',
+      author:
+          (volumeInfo['authors'] as List<dynamic>?)?.join(', ') ??
+          'Tidak Diketahui',
+      // Ambil 4 digit pertama untuk tahun (Google kadang merespons "2020-10-12")
+      publishYear: volumeInfo['publishedDate']?.toString().length == 4
+          ? volumeInfo['publishedDate'].toString()
+          : volumeInfo['publishedDate']?.toString().substring(0, 4) ?? '',
+      pageCount: volumeInfo['pageCount']?.toString() ?? '0',
+      thumbnail: volumeInfo['imageLinks']?['thumbnail']?.toString() ?? '',
+      status: BookStatus
+          .wishlist
+          .name, // Default status saat baru dicari dari Google
+      borrower: '',
+      borrowingDate: '',
+      // Categories di Google bentuknya List
+      category: (volumeInfo['categories'] as List<dynamic>?)?.join(', ') ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      if (id != null)
+        'id': id, // Hanya kirim ID jika tidak null (untuk operasi update)
       'isbn': isbn,
       'title': title,
       'author': author,
-      'publish_year': publish_year,
-      'page_count': page_count,
+      'publish_year': publishYear, // Kembalikan ke snake_case untuk GAS
+      'page_count': pageCount,
       'thumbnail': thumbnail,
       'status': status,
       'borrower': borrower,
-      'borrowing_date': borrowing_date,
+      'borrowing_date': borrowingDate,
       'category': category,
     };
   }
 }
-
-enum BookStatus { available, dipinjam, dibaca, wishlisht, hilang, selesai }

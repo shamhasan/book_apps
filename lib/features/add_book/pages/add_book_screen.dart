@@ -1,25 +1,16 @@
+import 'package:book_management_gas_app/controllers/add_book_controller.dart';
 import 'package:book_management_gas_app/core/constant/app_constants.dart';
 import 'package:book_management_gas_app/core/themes/app_fonts.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-List<String> suggestedCategories = [
-  'Fiksi',
-  'Non-Fiksi',
-  'Sejarah',
-  'Biografi',
-  'Science',
-  'Teknologi',
-  'Sastra',
-  'Lainnya',
-];
-
 class AddBookScreen extends StatelessWidget {
   const AddBookScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final AddBookController addBookC = Get.put(AddBookController());
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -84,6 +75,7 @@ class AddBookScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 TextField(
+                  controller: addBookC.titleController,
                   decoration: InputDecoration(
                     labelText: 'Cari atau masukkan judul buku',
                     suffixIcon: Icon(Icons.book),
@@ -94,6 +86,7 @@ class AddBookScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 TextField(
+                  controller: addBookC.authorController,
                   decoration: InputDecoration(
                     labelText: 'Nama Penulis',
                     border: OutlineInputBorder(
@@ -106,8 +99,14 @@ class AddBookScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: TextField(
+                        controller: addBookC.publishedYearController,
+                        keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Tahun Terbit',
+                          suffixIcon: IconButton(
+                            icon: Icon(Icons.date_range),
+                            onPressed: () {},
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -117,6 +116,8 @@ class AddBookScreen extends StatelessWidget {
                     SizedBox(width: 16),
                     Expanded(
                       child: TextField(
+                        controller: addBookC.pageCountController,
+                        keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Jumlah Halaman',
                           border: OutlineInputBorder(
@@ -134,38 +135,61 @@ class AddBookScreen extends StatelessWidget {
                   style: AppFonts.primary.copyWith(fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 8),
-                Container(
-                  height: 140,
-                  width: Get.width,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        TextField(
-                         decoration: InputDecoration(
-                            labelText: 'Cari atau masukkan kategori',
+                Obx(
+                  () => Container(
+                    width: Get.width,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[200],
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 4.0,
+                            children: addBookC.selectedCategories.map((e) {
+                              return ActionChip(
+                                label: Text("$e  -"),
+                                onPressed: () {
+                                  addBookC.removeCategory(e);
+                                },
+                                shape: StadiumBorder(),
+                              );
+                            }).toList(),
                           ),
-                          style: AppFonts.primary.copyWith(color: Colors.grey),
-                        ),
-                      ],
+                          TextField(
+                            controller: addBookC.categoryController,
+                            decoration: InputDecoration(
+                              labelText: 'Cari atau masukkan kategori',
+                            ),
+                            style: AppFonts.primary.copyWith(
+                              color: Colors.black,
+                            ),
+                            onSubmitted: (value) {
+                              addBookC.addCustomCategory(value);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 SizedBox(height: 4),
-                Wrap(
-                  spacing: 8.0,
-                  children: suggestedCategories.map((e) {
-                    return ActionChip(
-                      label: Text("$e   +"),
-                      onPressed: () {},
-                      shape: StadiumBorder(),
-                    );
-                  }).toList(),
+                Obx(
+                  () => Wrap(
+                    spacing: 8.0,
+                    children: addBookC.suggestedCategories.map((e) {
+                      return ActionChip(
+                        label: Text("$e  +"),
+                        onPressed: () {
+                          addBookC.addCategory(e);
+                        },
+                        shape: StadiumBorder(),
+                      );
+                    }).toList(),
+                  ),
                 ),
                 SizedBox(height: 16),
                 Text(
@@ -182,7 +206,7 @@ class AddBookScreen extends StatelessWidget {
                   ),
                   items: AppConstants.bookStatus.entries.map((entry) {
                     return DropdownMenuItem<String>(
-                      value: entry.value,
+                      value: addBookC.statusController.value,
                       child: Row(
                         children: [
                           Container(
@@ -199,7 +223,8 @@ class AddBookScreen extends StatelessWidget {
                       ),
                     );
                   }).toList(),
-                  onChanged: (value) {},
+                  onChanged: (value) {
+                  },
                 ),
               ],
             ),
@@ -210,7 +235,7 @@ class AddBookScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: ElevatedButton(
           onPressed: () {
-            // Simpan data buku
+            addBookC.addBook();
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blue,

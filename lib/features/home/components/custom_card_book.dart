@@ -2,8 +2,19 @@ import 'package:book_management_gas_app/core/themes/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 class CustomCardBook extends StatelessWidget {
-  final int index;
-  const CustomCardBook({super.key, required this.index});
+  final String imageUrl;
+  final String title;
+  final String category;
+  final String author;
+  final String? status;
+  const CustomCardBook({
+    super.key,
+    required this.imageUrl,
+    required this.title,
+    required this.author,
+    required this.category,
+    this.status = "Ada",
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +45,7 @@ class CustomCardBook extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(2),
                 child: Image.network(
-                  'https://images.unsplash.com/photo-1511920170033-f8396924c348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
+                  imageUrl,
                   fit: BoxFit.cover,
                 ),
               ),
@@ -47,7 +58,7 @@ class CustomCardBook extends StatelessWidget {
                   // Nanti diubah pakai MediaQuery
                   width: MediaQuery.of(context).size.width * 0.5,
                   child: Text(
-                    'Buku  ini judul buku yang sangat panjang $index',
+                    title,
                     style: AppFonts.titleLarge.copyWith(
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -56,7 +67,7 @@ class CustomCardBook extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'Penulis Buku $index',
+                  author,
                   style: AppFonts.subtitle.copyWith(
                     fontStyle: FontStyle.italic,
                   ),
@@ -69,7 +80,7 @@ class CustomCardBook extends StatelessWidget {
                     color: Colors.grey[400],
                   ),
                   child: Text(
-                    'Kategori: Buku $index',
+                    'Kategori: $category',
                     style: AppFonts.bodyMedium,
                   ),
                 ),
@@ -81,7 +92,7 @@ class CustomCardBook extends StatelessWidget {
                     color: Colors.green[400],
                   ),
                   child: Text(
-                    'Status: Buku $index',
+                    'Status: $status',
                     style: AppFonts.bodyMedium.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

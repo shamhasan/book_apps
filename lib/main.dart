@@ -8,7 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 void main()async {
   WidgetsFlutterBinding.ensureInitialized();
-  dotenv.load(fileName: ".env");
+  await dotenv.load(fileName: ".env");
   await di.init();
   runApp(GetMaterialApp( home: MainApp()));
 }
