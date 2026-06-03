@@ -7,6 +7,7 @@ class CustomCardBook extends StatelessWidget {
   final String category;
   final String author;
   final String? status;
+  final bool? showStatus;
   const CustomCardBook({
     super.key,
     required this.imageUrl,
@@ -14,6 +15,7 @@ class CustomCardBook extends StatelessWidget {
     required this.author,
     required this.category,
     this.status = "Ada",
+    this.showStatus = true,
   });
 
   @override
@@ -44,10 +46,7 @@ class CustomCardBook extends StatelessWidget {
               width: 100,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(2),
-                child: Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                ),
+                child: Image.network(imageUrl, fit: BoxFit.cover),
               ),
             ),
             SizedBox(width: 8),
@@ -55,7 +54,6 @@ class CustomCardBook extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  // Nanti diubah pakai MediaQuery
                   width: MediaQuery.of(context).size.width * 0.5,
                   child: Text(
                     title,
@@ -85,19 +83,25 @@ class CustomCardBook extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 8),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.green[400],
-                  ),
-                  child: Text(
-                    'Status: $status',
-                    style: AppFonts.bodyMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+
+                showStatus!
+                    ? Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: Colors.green[400],
+                        ),
+                        child: Text(
+                          'Status: $status',
+                          style: AppFonts.bodyMedium.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : SizedBox.shrink(),
               ],
             ),
           ],

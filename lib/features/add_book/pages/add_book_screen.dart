@@ -1,6 +1,7 @@
 import 'package:book_management_gas_app/controllers/add_book_controller.dart';
 import 'package:book_management_gas_app/core/constant/app_constants.dart';
 import 'package:book_management_gas_app/core/themes/app_fonts.dart';
+import 'package:book_management_gas_app/model/book_item.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,6 +12,31 @@ class AddBookScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AddBookController addBookC = Get.put(AddBookController());
+    BookItem book =
+        Get.arguments as BookItem? ??
+        BookItem(
+          isbn: '',
+          title: '',
+          author: '',
+          publishYear: '',
+          pageCount: '',
+          thumbnail: '',
+          status: '',
+          borrower: '',
+          borrowingDate: '',
+          category: '',
+        );
+
+    addBookC.authorController.text = book.author ?? '';
+    addBookC.titleController.text = book.title ?? '';
+    addBookC.publishedYearController.text = book.publishYear != null
+        ? book.publishYear.toString()
+        : '';
+    addBookC.pageCountController.text = book.pageCount != null
+        ? book.pageCount.toString()
+        : '';
+    addBookC.categoryController.text = book.category ?? '';
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -26,48 +52,56 @@ class AddBookScreen extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: DottedBorder(
-                    options: RoundedRectDottedBorderOptions(
-                      color: Colors.grey,
-                      strokeWidth: 2,
-                      dashPattern: [6, 4],
-                      radius: Radius.circular(12),
+                  child: GestureDetector(
+                    onTap: () => Get.snackbar(
+                      'Fitur Belum Tersedia',
+                      'Fitur scan barcode ISBN belum diimplementasikan.',
+                      backgroundColor: Colors.yellow,
+                      colorText: Colors.black,
                     ),
-                    child: Container(
-                      height: 150,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(12),
+                    child: DottedBorder(
+                      options: RoundedRectDottedBorderOptions(
+                        color: Colors.grey,
+                        strokeWidth: 2,
+                        dashPattern: [6, 4],
+                        radius: Radius.circular(12),
                       ),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              height: 40,
-                              width: 40,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
+                      child: Container(
+                        height: 150,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.camera_alt_rounded,
+                                  color: Colors.grey,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.camera_alt_rounded,
-                                color: Colors.grey,
+                              SizedBox(height: 8),
+                              Text(
+                                'Ketuk untuk scan barcode ISBN',
+                                style: AppFonts.bodyLarge,
                               ),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'Ketuk untuk scan barcode ISBN',
-                              style: AppFonts.bodyLarge,
-                            ),
-                            Text(
-                              'Otomatis melengkapi data buku',
-                              style: AppFonts.primary.copyWith(
-                                color: Colors.grey,
+                              Text(
+                                'Otomatis melengkapi data buku',
+                                style: AppFonts.primary.copyWith(
+                                  color: Colors.grey,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -105,7 +139,18 @@ class AddBookScreen extends StatelessWidget {
                           labelText: 'Tahun Terbit',
                           suffixIcon: IconButton(
                             icon: Icon(Icons.date_range),
-                            onPressed: () {},
+                            onPressed: () {
+                              CalendarDatePicker(
+                                initialDate: DateTime.now(),
+                                firstDate: DateTime(1500),
+                                lastDate: DateTime.now(),
+                                onDateChanged: (date) {
+                                  addBookC.publishedYearController.text = date
+                                      .year
+                                      .toString();
+                                },
+                              );
+                            },
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -223,8 +268,7 @@ class AddBookScreen extends StatelessWidget {
                       ),
                     );
                   }).toList(),
-                  onChanged: (value) {
-                  },
+                  onChanged: (value) {},
                 ),
               ],
             ),

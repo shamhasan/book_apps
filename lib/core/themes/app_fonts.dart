@@ -16,6 +16,13 @@ class AppFonts {
     color: Colors.black,
   );
 
+
+
+  static TextStyle get bodyXL => primary.copyWith(
+    fontSize: 18,
+    fontWeight: FontWeight.normal,
+    color: Colors.black,
+  );
   static TextStyle get bodyLarge => primary.copyWith(
     fontSize: 16,
     fontWeight: FontWeight.normal,

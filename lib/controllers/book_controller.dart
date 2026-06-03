@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:book_management_gas_app/di/application_module.dart';
@@ -28,9 +27,20 @@ class BookController extends GetxController {
 
   @override
   void onInit() {
-    super.onInit;
+    super.onInit();
     fetchBooks();
     fetchCategories();
+  }
+
+  void clearSearch() {
+    // searchController.clear(); // Hapus teks di kotaknya
+    hasSearched.value = false; // Kembalikan status ke false
+    localResults.clear(); // Bersihkan memori pencarian lokal
+    globalResults.clear(); // Bersihkan memori pencarian google
+    errorMsg.value = "";
+
+    // Opsional: Hilangkan keyboard dari layar
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   Future<void> fetchBooks() async {
@@ -101,7 +111,9 @@ class BookController extends GetxController {
           globalResults.assignAll(dataGlobal);
         },
       );
-      log(globalResults.toJson());
+      for (var book in globalResults) {
+        log("Buku ketemu: ${book.title} - ${book.author} - ${book.thumbnail}");
+      }
     }
     isSearching.value = false;
   }

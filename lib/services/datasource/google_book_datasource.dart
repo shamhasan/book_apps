@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:book_management_gas_app/model/book_item.dart';
 import 'package:book_management_gas_app/services/api_service.dart';
 import 'package:dartz/dartz.dart';
@@ -27,14 +29,15 @@ class GoogleBookDatasource extends ApiService {
   }
 
   Future<Either<String, List<BookItem>>> searchByKeyword(String keyword) async {
-    final String apiKey = dotenv.env['GOOGLE_BOOKS_API_KEY'] ?? '';
+    final String apiKey = dotenv.env['API_KEY_GOOGLE_BOOKS'] ?? '';
+    log(apiKey);
+    if (apiKey.isEmpty) {
+      log("GAWAT: API KEY KOSONG! Cek pubspec.yaml atau main.dart");
+      return Left("API Key Kosong! Cek konfigurasi .env"); // Gunakan Left untuk error
+    }
     final response = await get(
       'https://www.googleapis.com/books/v1/volumes',
-      queryParameter: {
-        "q": keyword, 
-        "key": apiKey,
-        "maxResults": 5,
-      },
+      queryParameter: {"q": keyword, "key": apiKey, "maxResults": 1},
     );
 
     if (response != null && response['totalItems'] > 0) {

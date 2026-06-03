@@ -18,9 +18,9 @@ class AddBookController extends GetxController {
   final TextEditingController pageCountController = TextEditingController();
   final TextEditingController categoryController = TextEditingController();
 
+  Rx imageUrl = "".obs;
+
   Rx statusController = AppConstants.bookStatus.values.first.obs;
-
-
 
   RxList suggestedCategories = <String>[
     'Fiksi',
@@ -61,7 +61,9 @@ class AddBookController extends GetxController {
     suggestedCategories.add(category);
   }
 
-  Future<void> addBook() async{
+  
+
+  Future<void> addBook() async {
     log(titleController.value.text);
     log(authorController.value.text);
     log(publishedYearController.value.text + pageCountController.text);
