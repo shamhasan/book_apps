@@ -33,13 +33,11 @@ class BookController extends GetxController {
   }
 
   void clearSearch() {
-    // searchController.clear(); // Hapus teks di kotaknya
-    hasSearched.value = false; // Kembalikan status ke false
-    localResults.clear(); // Bersihkan memori pencarian lokal
-    globalResults.clear(); // Bersihkan memori pencarian google
+    hasSearched.value = false;
+    localResults.clear();
+    globalResults.clear();
     errorMsg.value = "";
 
-    // Opsional: Hilangkan keyboard dari layar
     FocusManager.instance.primaryFocus?.unfocus();
   }
 

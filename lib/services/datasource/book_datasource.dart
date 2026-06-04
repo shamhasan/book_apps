@@ -74,13 +74,15 @@ class BookDatasource extends ApiService {
   }
 
   Future<Either<String, BookItem>> createBook(BookItem book) async {
+    if (book.title.trim().isEmpty || book.author.trim().isEmpty) {
+      return const Left("Lengkapi data judul dan penulis terlebih dahulu");
+    }
     try {
       Map<String, dynamic> payload = book.toJson();
       payload["action"] = "create";
       final response = await post('', data: payload);
       if (response != null && response['status'] == 'success') {
-        int newId = response['data']['id'];
-
+        int newId = int.tryParse(response['data']['id'].toString()) ?? 0;
         BookItem savedBook = BookItem(
           id: newId,
           isbn: book.isbn,

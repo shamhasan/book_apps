@@ -73,17 +73,17 @@ class BookItem {
   Map<String, dynamic> toJson() {
     return {
       if (id != null)
-        'id': id, // Hanya kirim ID jika tidak null (untuk operasi update)
+        'id': id,
       'isbn': isbn,
-      'title': title,
-      'author': author,
-      'publish_year': publishYear, // Kembalikan ke snake_case untuk GAS
-      'page_count': pageCount,
-      'thumbnail': thumbnail,
-      'status': status,
-      'borrower': borrower,
-      'borrowing_date': borrowingDate,
-      'category': category,
+      'judul': title,              
+      'pengarang': author,         
+      'tahun_terbit': publishYear, 
+      'jumlah_halaman': pageCount, 
+      'thumbnail': thumbnail,      
+      'status': status,            
+      'peminjam': borrower,        
+      'tgl_pinjam': borrowingDate, 
+      'kategori': category,        
     };
   }
 }

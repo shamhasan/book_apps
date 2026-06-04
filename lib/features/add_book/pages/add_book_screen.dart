@@ -12,30 +12,6 @@ class AddBookScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AddBookController addBookC = Get.put(AddBookController());
-    BookItem book =
-        Get.arguments as BookItem? ??
-        BookItem(
-          isbn: '',
-          title: '',
-          author: '',
-          publishYear: '',
-          pageCount: '',
-          thumbnail: '',
-          status: '',
-          borrower: '',
-          borrowingDate: '',
-          category: '',
-        );
-
-    addBookC.authorController.text = book.author ?? '';
-    addBookC.titleController.text = book.title ?? '';
-    addBookC.publishedYearController.text = book.publishYear != null
-        ? book.publishYear.toString()
-        : '';
-    addBookC.pageCountController.text = book.pageCount != null
-        ? book.pageCount.toString()
-        : '';
-    addBookC.categoryController.text = book.category ?? '';
 
     return Scaffold(
       appBar: AppBar(
@@ -52,60 +28,85 @@ class AddBookScreen extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: GestureDetector(
-                    onTap: () => Get.snackbar(
-                      'Fitur Belum Tersedia',
-                      'Fitur scan barcode ISBN belum diimplementasikan.',
-                      backgroundColor: Colors.yellow,
-                      colorText: Colors.black,
-                    ),
-                    child: DottedBorder(
-                      options: RoundedRectDottedBorderOptions(
-                        color: Colors.grey,
-                        strokeWidth: 2,
-                        dashPattern: [6, 4],
-                        radius: Radius.circular(12),
-                      ),
-                      child: Container(
-                        height: 150,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(12),
+                  child: Obx(() {
+                    final String currentImage = addBookC.imageUrl.value;
+                    if (currentImage.isNotEmpty) {
+                      return DottedBorder(
+                        options: RoundedRectDottedBorderOptions(
+                          color: Colors.grey,
+                          strokeWidth: 2,
+                          dashPattern: [6, 4],
+                          radius: Radius.circular(12),
                         ),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                height: 40,
-                                width: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Image.network(
+                              currentImage,
+                              fit: BoxFit.fitWidth,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    return GestureDetector(
+                      onTap: () => Get.snackbar(
+                        'Fitur Belum Tersedia',
+                        'Fitur scan barcode ISBN belum diimplementasikan.',
+                        backgroundColor: Colors.yellow,
+                        colorText: Colors.black,
+                      ),
+                      child: DottedBorder(
+                        options: RoundedRectDottedBorderOptions(
+                          color: Colors.grey,
+                          strokeWidth: 2,
+                          dashPattern: [6, 4],
+                          radius: Radius.circular(12),
+                        ),
+                        child: Container(
+                          height: 150,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  height: 40,
+                                  width: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.camera_alt_rounded,
+                                    color: Colors.grey,
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.camera_alt_rounded,
-                                  color: Colors.grey,
+                                SizedBox(height: 8),
+                                Text(
+                                  'Ketuk untuk scan barcode ISBN',
+                                  style: AppFonts.bodyLarge,
                                 ),
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Ketuk untuk scan barcode ISBN',
-                                style: AppFonts.bodyLarge,
-                              ),
-                              Text(
-                                'Otomatis melengkapi data buku',
-                                style: AppFonts.primary.copyWith(
-                                  color: Colors.grey,
+                                Text(
+                                  'Otomatis melengkapi data buku',
+                                  style: AppFonts.primary.copyWith(
+                                    color: Colors.grey,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 ),
                 SizedBox(height: 16),
                 TextField(
@@ -244,6 +245,7 @@ class AddBookScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 DropdownButtonFormField<String>(
+                  value: addBookC.statusController.value,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -251,7 +253,7 @@ class AddBookScreen extends StatelessWidget {
                   ),
                   items: AppConstants.bookStatus.entries.map((entry) {
                     return DropdownMenuItem<String>(
-                      value: addBookC.statusController.value,
+                      value: entry.value,
                       child: Row(
                         children: [
                           Container(
@@ -268,7 +270,11 @@ class AddBookScreen extends StatelessWidget {
                       ),
                     );
                   }).toList(),
-                  onChanged: (value) {},
+                  onChanged: (value) {
+                    if (value != null) {
+                      addBookC.statusController.value = value;
+                    }
+                  },
                 ),
               ],
             ),

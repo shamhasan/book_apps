@@ -8,6 +8,7 @@ class AppConstants {
     Colors.blue: 'Belum dibaca',
     Colors.yellow: 'Dipinjam',
     Colors.red: 'Hilang',
+    Colors.purpleAccent: 'Wishlist',
   };
 
   static String get baseUrl  => dotenv.env['BASE_URL'] ?? '';
